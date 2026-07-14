@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07090f">
+<title>Infinity Production — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --bg:#07090f;--surf:#0d1117;--surf2:#131920;--surf3:#1a2235;
+  --bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.12);--bdr3:rgba(255,255,255,0.18);
+  --txt:#eef2ff;--txt2:#8892a4;--txt3:#4a5568;
+  --acc:#7c6af7;--acc2:#9d8ff8;--acc-bg:rgba(124,106,247,.12);--acc-bdr:rgba(124,106,247,.3);
+  --grn:#22c55e;--grn-bg:rgba(34,197,94,.1);--grn-bdr:rgba(34,197,94,.25);
+  --red:#f87171;--red-bg:rgba(248,113,113,.1);--red-bdr:rgba(248,113,113,.25);
+  --amb:#fbbf24;--amb-bg:rgba(251,191,36,.1);--amb-bdr:rgba(251,191,36,.25);
+  --blu:#60a5fa;--blu-bg:rgba(96,165,250,.1);--blu-bdr:rgba(96,165,250,.25);
+  --cyn:#22d3ee;--pur:#c084fc;--pnk:#f472b6;
+  --sb:240px;--tbh:58px;--r:10px;--r2:14px;--r3:18px;
+  --sh:0 4px 24px rgba(0,0,0,.4);--sh2:0 8px 48px rgba(0,0,0,.6)
+}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100dvh}
+::selection{background:rgba(124,106,247,.25)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+input,select,textarea,button{font-family:inherit}
+
+/* ── LOGIN ─────────────────────────────────────────── */
+#login-screen{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(124,106,247,.2) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 85% 90%,rgba(34,211,238,.08) 0%,transparent 60%),var(--bg);
+  transition:opacity .35s ease,visibility .35s ease;
+}
+#login-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.lbox{
+  width:100%;max-width:400px;
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:22px;padding:38px 32px;
+  box-shadow:0 0 0 1px rgba(124,106,247,.08),0 32px 64px rgba(0,0,0,.6);
+  animation:fadeUp .4s ease
+}
+.llogo{
+  width:54px;height:54px;margin:0 auto 18px;
+  background:linear-gradient(135deg,#7c6af7,#22d3ee);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  box-shadow:0 0 28px rgba(124,106,247,.45)
+}
+.lbox h1{text-align:center;font-size:19px;font-weight:800;letter-spacing:-.3px;margin-bottom:3px}
+.lbox .lsub{text-align:center;color:var(--txt2);font-size:12px;margin-bottom:28px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.fw{position:relative}
+.fw input{
+  width:100%;padding:12px 42px 12px 14px;
+  background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:var(--r);
+  color:var(--txt);font-size:14px;outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.fw input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,106,247,.14)}
+.fw input::placeholder{color:var(--txt3)}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--txt3);padding:4px;font-size:17px;transition:color .15s;line-height:1}
+.eye:hover{color:var(--txt2)}
+.lbtn{
+  width:100%;padding:13px;margin-top:6px;
+  background:linear-gradient(135deg,#7c6af7,#9d8ff8);
+  border:none;border-radius:var(--r);color:#fff;font-size:14px;font-weight:700;
+  cursor:pointer;letter-spacing:.2px;
+  box-shadow:0 4px 18px rgba(124,106,247,.4);transition:all .2s
+}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,106,247,.55)}
+.lbtn:active{transform:translateY(0);box-shadow:0 2px 10px rgba(124,106,247,.3)}
+.lerr{
+  display:none;margin-top:12px;padding:10px 14px;border-radius:var(--r);
+  background:var(--red-bg);border:1px solid var(--red-bdr);
+  color:var(--red);font-size:12px;text-align:center;font-weight:500
+}
+.lerr.show{display:block}
+
+/* ── APP SHELL ──────────────────────────────────────── */
+#app{
+  display:flex;min-height:100dvh;
+  opacity:0;visibility:hidden;
+  transition:opacity .35s ease,visibility .35s ease
+}
+#app.show{opacity:1;visibility:visible}
+
+/* ── SIDEBAR ────────────────────────────────────────── */
+.sb{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sb);z-index:200;
+  background:var(--surf);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;
+  transition:transform .26s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+.sb-head{padding:16px 14px 13px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.sb-logo{
+  width:34px;height:34px;flex-shrink:0;
+  background:linear-gradient(135deg,#7c6af7,#22d3ee);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+  box-shadow:0 0 10px rgba(124,106,247,.4)
+}
+.sb-name{font-size:13px;font-weight:700;letter-spacing:-.2px}
+.sb-sub{font-size:10px;color:var(--txt3);margin-top:1px}
+.sb-nav{flex:1;padding:8px 7px;overflow-y:auto}
+.nav-sec{margin-bottom:3px}
+.nav-sec-lbl{font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;padding:9px 9px 4px}
+.nl{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;
+  cursor:pointer;color:var(--txt2);font-size:13px;font-weight:500;
+  transition:all .12s;position:relative;user-select:none;margin-bottom:1px;border:1px solid transparent
+}
+.nl:hover{background:var(--surf2);color:var(--txt)}
+.nl.on{background:var(--acc-bg);color:var(--acc2);border-color:var(--acc-bdr)}
+.nl .ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nl .badge-ct{
+  position:absolute;right:9px;
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 5px;border-radius:10px;min-width:17px;text-align:center
+}
+.sb-foot{padding:10px;border-top:1px solid var(--bdr)}
+.user-row{display:flex;align-items:center;gap:9px;padding:9px;background:var(--surf2);border-radius:8px;margin-bottom:8px}
+.u-av{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#7c6af7,#22d3ee);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff
+}
+.u-nm{font-size:12px;font-weight:600}
+.u-role{font-size:10px;color:var(--txt3)}
+.logout-btn{
+  width:100%;padding:8px;border-radius:8px;
+  background:var(--red-bg);border:1px solid var(--red-bdr);
+  color:var(--red);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s
+}
+.logout-btn:hover{background:rgba(248,113,113,.2)}
+
+/* ── OVERLAY ────────────────────────────────────────── */
+.ov{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:199;backdrop-filter:blur(3px);
+  transition:opacity .25s
+}
+.ov.on{display:block}
+
+/* ── MAIN ───────────────────────────────────────────── */
+.main{margin-left:var(--sb);flex:1;display:flex;flex-direction:column;min-height:100dvh}
+
+/* ── TOPBAR ─────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:100;height:var(--tbh);
+  background:rgba(7,9,15,.88);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 20px;gap:12px
+}
+.menu-btn{
+  display:none;width:34px;height:34px;background:var(--surf2);
+  border:1px solid var(--bdr);border-radius:8px;cursor:pointer;
+  align-items:center;justify-content:center;font-size:17px;flex-shrink:0
+}
+.tb-ttl{flex:1}
+.tb-ttl h2{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.tb-ttl p{font-size:11px;color:var(--txt3);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.live-dot{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:var(--grn-bg);border:1px solid var(--grn-bdr);font-size:11px;color:var(--grn);font-weight:600}
+.pulse{width:5px;height:5px;background:var(--grn);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.date-lbl{font-size:11px;color:var(--txt3)}
+
+/* ── CONTENT ────────────────────────────────────────── */
+.content{padding:22px;flex:1}
+.page{display:none}
+.page.on{display:block;animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── GRIDS ──────────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gap{gap:14px}
+.mt{margin-top:18px}
+.mb{margin-bottom:14px}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.sec-hd h3{font-size:15px;font-weight:700;letter-spacing:-.2px}
+
+/* ── KPI CARDS ──────────────────────────────────────── */
+.kc{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);
+  padding:18px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s
+}
+.kc:hover{border-color:var(--bdr2);transform:translateY(-1px)}
+.kc-glow{position:absolute;top:-15px;right:-15px;width:70px;height:70px;border-radius:50%;opacity:.13;filter:blur(18px)}
+.kc.kc-blu .kc-glow{background:#60a5fa}
+.kc.kc-grn .kc-glow{background:#22c55e}
+.kc.kc-red .kc-glow{background:#f87171}
+.kc.kc-amb .kc-glow{background:#fbbf24}
+.kc.kc-pur .kc-glow{background:#c084fc}
+.kc.kc-cyn .kc-glow{background:#22d3ee}
+.kc-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px}
+.kc-blu .kc-ico{background:var(--blu-bg);border:1px solid var(--blu-bdr)}
+.kc-grn .kc-ico{background:var(--grn-bg);border:1px solid var(--grn-bdr)}
+.kc-red .kc-ico{background:var(--red-bg);border:1px solid var(--red-bdr)}
+.kc-amb .kc-ico{background:var(--amb-bg);border:1px solid var(--amb-bdr)}
+.kc-pur .kc-ico{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.25)}
+.kc-cyn .kc-ico{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25)}
+.kc-lbl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kc-val{font-size:23px;font-weight:800;letter-spacing:-.8px;line-height:1}
+.kc-blu .kc-val{color:var(--blu)}
+.kc-grn .kc-val{color:var(--grn)}
+.kc-red .kc-val{color:var(--red)}
+.kc-amb .kc-val{color:var(--amb)}
+.kc-pur .kc-val{color:var(--pur)}
+.kc-cyn .kc-val{color:var(--cyn)}
+.kc-sub{font-size:11px;color:var(--txt3);margin-top:5px}
+.prog{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:11px;overflow:hidden}
+.pb{height:100%;border-radius:2px;transition:width .8s ease}
+.kc-blu .pb{background:linear-gradient(90deg,#7c6af7,var(--blu))}
+.kc-grn .pb{background:var(--grn)}
+.kc-red .pb{background:var(--red)}
+.kc-amb .pb{background:var(--amb)}
+.kc-pur .pb{background:var(--pur)}
+.kc-cyn .pb{background:var(--cyn)}
+
+/* ── CHART CARDS ────────────────────────────────────── */
+.cc{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);padding:18px}
+.cc h3{font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.ch-box{position:relative;height:210px}
+.ch-box-sm{position:relative;height:175px}
+
+/* ── BUTTONS ────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;padding:9px 15px;
+  border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;
+  border:none;transition:all .15s;white-space:nowrap
+}
+.btn:active{transform:scale(.97)}
+.btn-p{background:linear-gradient(135deg,#7c6af7,#9d8ff8);color:#fff;box-shadow:0 2px 12px rgba(124,106,247,.35)}
+.btn-p:hover{box-shadow:0 4px 20px rgba(124,106,247,.5);transform:translateY(-1px)}
+.btn-g{background:var(--grn);color:#000;font-weight:700}
+.btn-g:hover{background:#16a34a;color:#fff}
+.btn-d{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bdr)}
+.btn-d:hover{background:rgba(248,113,113,.2)}
+.btn-s{background:var(--surf2);color:var(--txt2);border:1px solid var(--bdr)}
+.btn-s:hover{color:var(--txt);border-color:var(--bdr2)}
+.btn-sm{padding:6px 11px;font-size:12px}
+.btn-ico{padding:7px;aspect-ratio:1;justify-content:center}
+
+/* ── FILTER BAR ─────────────────────────────────────── */
+.fbar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.srch{position:relative;flex:1;min-width:160px}
+.srch input{
+  width:100%;padding:9px 12px 9px 32px;background:var(--surf);
+  border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);
+  font-size:13px;outline:none;transition:border-color .15s
+}
+.srch input:focus{border-color:var(--acc)}
+.srch-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--txt3);pointer-events:none;font-size:13px}
+select.sel{
+  padding:9px 11px;background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r);color:var(--txt);font-size:13px;outline:none;cursor:pointer
+}
+select.sel:focus{border-color:var(--acc)}
+select.sel option{background:var(--surf2)}
+
+/* ── TABLE ──────────────────────────────────────────── */
+.tbl-wrap{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);overflow:hidden}
+.tbl-scr{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:860px}
+thead{background:var(--surf2)}
+thead th{
+  padding:10px 13px;text-align:left;font-size:10px;font-weight:700;
+  color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;
+  border-bottom:1px solid var(--bdr);white-space:nowrap
+}
+th.r,td.r{text-align:right}
+th.c,td.c{text-align:center}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.03);transition:background .1s}
+tbody tr:last-child{border:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody td{padding:10px 13px;font-size:13px}
+.tn{font-weight:600}
+.te{color:var(--txt2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnum{font-weight:700;font-variant-numeric:tabular-nums}
+.tc-blu{color:var(--blu)}
+.tc-grn{color:var(--grn)}
+.tc-red{color:var(--red)}
+.tc-gry{color:var(--txt3)}
+.t-acts{display:flex;gap:4px}
+.tbl-cnt{font-size:12px;color:var(--txt3);margin-bottom:10px}
+
+/* ── BADGES ─────────────────────────────────────────── */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-paid{background:var(--grn-bg);color:var(--grn);border:1px solid var(--grn-bdr)}
+.b-pend{background:var(--amb-bg);color:var(--amb);border:1px solid var(--amb-bdr)}
+.b-part{background:var(--blu-bg);color:var(--blu);border:1px solid var(--blu-bdr)}
+.b-over{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bdr)}
+
+/* ── CATEGORY PILLS ─────────────────────────────────── */
+.cp{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600}
+.cp-Wedding{background:rgba(244,114,182,.12);color:var(--pnk)}
+.cp-Birthday{background:var(--amb-bg);color:var(--amb)}
+.cp-Anniversary{background:var(--blu-bg);color:var(--blu)}
+.cp-Corporate{background:rgba(34,211,238,.1);color:var(--cyn)}
+.cp-Function{background:rgba(192,132,252,.1);color:var(--pur)}
+.cp-Baby{background:var(--grn-bg);color:var(--grn)}
+.cp-Religious{background:rgba(251,146,60,.1);color:#fb923c}
+.cp-Shoot{background:var(--red-bg);color:var(--red)}
+.cp-HomeEvent{background:rgba(148,163,184,.1);color:#94a3b8}
+
+/* ── MODAL ──────────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;
+  z-index:500;backdrop-filter:blur(6px);padding:16px
+}
+.modal-bg.on{display:flex;animation:fadeIn .2s ease}
+.modal{
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:20px;
+  width:100%;max-width:550px;max-height:92dvh;overflow-y:auto;
+  box-shadow:0 0 0 1px rgba(124,106,247,.08),var(--sh2)
+}
+.m-hd{
+  padding:18px 20px;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--surf);z-index:1;border-radius:20px 20px 0 0
+}
+.m-hd h3{font-size:14px;font-weight:700}
+.m-x{
+  width:28px;height:28px;border-radius:50%;background:var(--surf2);border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--txt2);font-size:14px;transition:all .15s
+}
+.m-x:hover{background:var(--red-bg);color:var(--red);border-color:var(--red-bdr)}
+.m-bd{padding:20px}
+.m-ft{padding:13px 20px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:7px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.frow.full{grid-template-columns:1fr}
+.fg2{margin-bottom:0}
+.fg2 label{display:block;font-size:10px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.fg2 input,.fg2 select,.fg2 textarea{
+  width:100%;padding:9px 11px;background:var(--surf2);border:1.5px solid var(--bdr2);
+  border-radius:var(--r);color:var(--txt);font-size:13px;outline:none;transition:all .15s
+}
+.fg2 input:focus,.fg2 select:focus,.fg2 textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,106,247,.1)}
+.fg2 select option{background:var(--surf2)}
+.fg2 textarea{resize:vertical;min-height:58px}
+
+/* ── ADD EVENT FORM ─────────────────────────────────── */
+.add-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);padding:22px;max-width:640px}
+.add-card h3{font-size:15px;font-weight:700;margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--bdr)}
+
+/* ── FOLLOW UP ──────────────────────────────────────── */
+.fu-card{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);
+  padding:16px 18px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  transition:border-color .15s
+}
+.fu-card.fu-urg{border-color:var(--red-bdr);background:rgba(248,113,113,.02)}
+.fu-card.fu-flw{border-color:var(--amb-bdr);background:rgba(251,191,36,.02)}
+.fu-card.fu-rec{border-color:var(--grn-bdr);background:rgba(34,197,94,.02)}
+.fu-nm{font-size:14px;font-weight:700;margin-bottom:2px}
+.fu-mt{font-size:11px;color:var(--txt3)}
+.fu-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fu-st{text-align:right}
+.fu-sv{font-size:15px;font-weight:800}
+.fu-sl{font-size:10px;color:var(--txt3);margin-top:1px}
+
+/* ── P&L TABLE ──────────────────────────────────────── */
+.pl-tbl td{padding:11px 13px}
+.pl-tbl tfoot td{padding:12px 13px;font-weight:700;background:rgba(124,106,247,.07);border-top:1px solid var(--acc-bdr)}
+
+/* ── EXPENSES ───────────────────────────────────────── */
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px}
+.exp-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);padding:16px}
+.exp-card h4{font-size:12px;font-weight:700;color:var(--acc2);margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between}
+.exp-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.exp-row label{flex:1;font-size:12px;color:var(--txt2)}
+.exp-row input{
+  width:100px;padding:5px 8px;text-align:right;
+  background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;
+  color:var(--txt);font-size:12px;outline:none;transition:border-color .15s
+}
+.exp-row input:focus{border-color:var(--acc)}
+.exp-tot{border-top:1px solid var(--bdr);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+.exp-tot span{font-size:11px;font-weight:600;color:var(--txt2)}
+.exp-tot strong{font-size:13px;font-weight:800;color:var(--grn)}
+.exp-np{font-size:11px;color:var(--txt3);margin-top:4px}
+
+/* ── SETTINGS ───────────────────────────────────────── */
+.set-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r3);padding:18px;margin-bottom:13px;max-width:500px}
+.set-card h3{font-size:14px;font-weight:700;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--bdr)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.set-row label{font-size:13px;color:var(--txt2)}
+.set-row input{
+  padding:8px 11px;width:200px;background:var(--surf2);border:1px solid var(--bdr);
+  border-radius:var(--r);color:var(--txt);font-size:13px;outline:none
+}
+.set-row input:focus{border-color:var(--acc)}
+
+/* ── TOAST ──────────────────────────────────────────── */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;pointer-events:none}
+.ti{
+  background:var(--surf2);border:1px solid var(--bdr2);border-radius:11px;
+  padding:11px 16px;display:flex;align-items:center;gap:9px;
+  box-shadow:var(--sh);font-size:13px;font-weight:500;
+  transform:translateY(70px);opacity:0;transition:all .28s cubic-bezier(.4,0,.2,1)
+}
+.ti.show{transform:translateY(0);opacity:1}
+.ti.ok{border-color:var(--grn-bdr)}
+.ti.err{border-color:var(--red-bdr)}
+
+/* ── EMPTY STATE ────────────────────────────────────── */
+.empty{text-align:center;padding:50px 20px;color:var(--txt3)}
+.empty-ico{font-size:32px;margin-bottom:8px}
+
+/* ── MOBILE BOTTOM NAV ──────────────────────────────── */
+.bnav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:rgba(13,17,23,.96);backdrop-filter:blur(18px);
+  border-top:1px solid var(--bdr);z-index:150;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bnav-inner{display:flex;height:58px}
+.bn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;cursor:pointer;color:var(--txt3);font-size:10px;font-weight:600;
+  transition:color .15s;position:relative;border:none;background:none;
+  padding:0;-webkit-tap-highlight-color:transparent
+}
+.bn .bni{font-size:19px;line-height:1}
+.bn.on{color:var(--acc2)}
+.bn .badge-ct{
+  position:absolute;top:6px;right:calc(50% - 16px);
+  background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  padding:1px 4px;border-radius:8px;min-width:14px;text-align:center
+}
+.bn-add{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;background:none;border:none;padding:0;-webkit-tap-highlight-color:transparent
+}
+.bn-add-ico{
+  width:42px;height:42px;background:linear-gradient(135deg,#7c6af7,#9d8ff8);
+  border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;box-shadow:0 4px 14px rgba(124,106,247,.5);margin-bottom:2px
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media(max-width:900px){
+  .g4{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .sb{transform:translateX(-110%)}
+  .sb.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-btn{display:flex}
+  .bnav{display:block}
+  .content{padding:14px 14px 80px}
+  .topbar{padding:0 14px}
+  .g4{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+  .fu-card{flex-direction:column;align-items:flex-start}
+  .fu-r{gap:8px}
+  .set-row input{width:100%}
+  .date-lbl{display:none}
+  .frow{grid-template-columns:1fr}
+  .modal{border-radius:16px}
+  #toast{bottom:76px;right:12px;left:12px}
+  .ti{width:100%;justify-content:center}
+  table{min-width:700px}
+}
+@media(max-width:480px){
+  .lbox{padding:28px 20px}
+  .g4{grid-template-columns:1fr 1fr}
+  .kc-val{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="lbox">
+    <div class="llogo">📷</div>
+    <h1>Infinity Production</h1>
+    <p class="lsub">Admin Portal · Business Dashboard</p>
+    <form id="lform" autocomplete="on" novalidate>
+      <div class="fg">
+        <label for="lusr">Username</label>
+        <div class="fw">
+          <input type="text" id="lusr" name="username" placeholder="Enter username"
+            autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="fg">
+        <label for="lpass">Password</label>
+        <div class="fw">
+          <input type="password" id="lpass" name="password" placeholder="Enter password"
+            autocomplete="current-password">
+          <button type="button" class="eye" id="eye-btn" aria-label="Show password">👁</button>
+        </div>
+      </div>
+      <button type="submit" class="lbtn">Sign In →</button>
+      <div class="lerr" id="lerr">Incorrect username or password. Please try again.</div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ APP ════════════════════════════════════════════ -->
+<div id="app">
+  <div class="ov" id="ov" onclick="closeSB()"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sb" id="sb">
+    <div class="sb-head">
+      <div class="sb-logo">📷</div>
+      <div><div class="sb-name">Infinity Production</div><div class="sb-sub">Admin Dashboard 2026</div></div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-sec">
+        <div class="nav-sec-lbl">Overview</div>
+        <div class="nl on" id="nl-dashboard" onclick="go('dashboard')"><span class="ico">📊</span>Dashboard</div>
+        <div class="nl" id="nl-pl" onclick="go('pl')"><span class="ico">📈</span>P&L Summary</div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-sec-lbl">Events</div>
+        <div class="nl" id="nl-events" onclick="go('events')"><span class="ico">📋</span>All Events</div>
+        <div class="nl" id="nl-add" onclick="go('add')"><span class="ico">➕</span>Add New Event</div>
+        <div class="nl" id="nl-payments" onclick="go('payments')"><span class="ico">💰</span>Record Payment</div>
+        <div class="nl" id="nl-followup" onclick="go('followup')"><span class="ico">🔔</span>Follow-Up<span class="badge-ct" id="nb-fu" style="display:none">0</span></div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-sec-lbl">Finance</div>
+        <div class="nl" id="nl-expenses" onclick="go('expenses')"><span class="ico">💸</span>Expenses</div>
+        <div class="nl" id="nl-settings" onclick="go('settings')"><span class="ico">⚙️</span>Settings</div>
+      </div>
+    </div>
+    <div class="sb-foot">
+      <div class="user-row">
+        <div class="u-av" id="u-av">N</div>
+        <div><div class="u-nm" id="u-nm">Neeraj</div><div class="u-role">Admin</div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-btn" onclick="openSB()">☰</button>
+      <div class="tb-ttl">
+        <h2 id="pg-title">Dashboard</h2>
+        <p id="pg-sub">Year overview &amp; analytics</p>
+      </div>
+      <div class="tb-r">
+        <div class="live-dot"><div class="pulse"></div>Live</div>
+        <span class="date-lbl" id="tb-date"></span>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page on" id="pg-dashboard">
+        <div class="g4 mb" id="kpi-grid"></div>
+        <div class="g2 mt">
+          <div class="cc"><h3>Monthly Revenue</h3><div class="ch-box"><canvas id="ch-monthly"></canvas></div></div>
+          <div class="cc"><h3>Events by Category</h3><div class="ch-box"><canvas id="ch-cat"></canvas></div></div>
+        </div>
+        <div class="g2 mt">
+          <div class="cc"><h3>Collection Rate %</h3><div class="ch-box-sm"><canvas id="ch-rate"></canvas></div></div>
+          <div class="cc"><h3>Payment Status</h3><div class="ch-box-sm"><canvas id="ch-status"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ALL EVENTS -->
+      <div class="page" id="pg-events">
+        <div class="fbar">
+          <div class="srch"><span class="srch-ic">🔍</span><input type="search" id="srch-ev" placeholder="Search client or event…" oninput="renderEvents()"></div>
+          <select class="sel" id="flt-mo" onchange="renderEvents()">
+            <option value="">All Months</option>
+            <option>Jan</option><option>Feb</option><option>Mar</option>
+            <option>Apr</option><option>May</option><option>Jun</option>
+            <option>Jul</option><option>Aug</option><option>Sep</option>
+            <option>Oct</option><option>Nov</option><option>Dec</option>
+          </select>
+          <select class="sel" id="flt-st" onchange="renderEvents()">
+            <option value="">All Status</option>
+            <option>Paid</option><option>Pending</option><option>Partial</option>
+          </select>
+          <select class="sel" id="flt-ct" onchange="renderEvents()">
+            <option value="">All Categories</option>
+            <option>Wedding</option><option>Birthday</option><option>Anniversary</option>
+            <option>Corporate</option><option>Function</option><option>Baby</option>
+            <option>Religious</option><option>Shoot</option><option>Home Event</option>
+          </select>
+          <button class="btn btn-p btn-sm" onclick="go('add')">➕ Add Event</button>
+        </div>
+        <p class="tbl-cnt" id="ev-cnt"></p>
+        <div class="tbl-wrap"><div class="tbl-scr">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Date</th><th>Client</th><th>Event</th><th>Category</th>
+              <th class="r">Invoice</th><th class="r">Received</th><th class="r">Balance</th>
+              <th class="c">Status</th><th class="c">Age</th><th class="c">Flag</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="ev-tbody"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- ADD EVENT -->
+      <div class="page" id="pg-add">
+        <div class="add-card">
+          <h3>➕ Add New Event / Booking</h3>
+          <div class="frow">
+            <div class="fg2"><label>Date *</label><input type="date" id="n-date"></div>
+            <div class="fg2"><label>Month *</label>
+              <select id="n-mon">
+                <option value="">Select Month</option>
+                <option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option>
+                <option>May</option><option>Jun</option><option>Jul</option><option>Aug</option>
+                <option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow full"><div class="fg2"><label>Client Name *</label><input type="text" id="n-client" placeholder="e.g. Rahul Agrawal"></div></div>
+          <div class="frow full"><div class="fg2"><label>Event Description *</label><input type="text" id="n-desc" placeholder="e.g. Wedding Reception @ Jashn Resort"></div></div>
+          <div class="frow">
+            <div class="fg2"><label>Category *</label>
+              <select id="n-cat">
+                <option value="">Select Category</option>
+                <option>Wedding</option><option>Birthday</option><option>Anniversary</option>
+                <option>Corporate</option><option>Function</option><option>Baby</option>
+                <option>Religious</option><option>Shoot</option><option>Home Event</option>
+              </select>
+            </div>
+            <div class="fg2"><label>Phone Number</label><input type="tel" id="n-phone" placeholder="e.g. 9876543210"></div>
+          </div>
+          <div class="frow">
+            <div class="fg2"><label>Invoice Amount (₹)</label><input type="number" id="n-inv" placeholder="0" min="0"></div>
+            <div class="fg2"><label>Amount Received (₹)</label><input type="number" id="n-rec" placeholder="0" min="0"></div>
+          </div>
+          <div class="frow">
+            <div class="fg2"><label>Payment Status *</label>
+              <select id="n-st">
+                <option value="">Select Status</option>
+                <option>Paid</option><option>Pending</option><option>Partial</option>
+              </select>
+            </div>
+            <div class="fg2"><label>Notes</label><input type="text" id="n-notes" placeholder="Optional notes…"></div>
+          </div>
+          <div style="display:flex;gap:9px;margin-top:6px">
+            <button class="btn btn-p" onclick="addEvent()">💾 Save Event</button>
+            <button class="btn btn-s" onclick="clearAdd()">✕ Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECORD PAYMENT -->
+      <div class="page" id="pg-payments">
+        <div style="background:linear-gradient(135deg,rgba(34,197,94,.07),rgba(124,106,247,.07));border:1px solid rgba(34,197,94,.15);border-radius:var(--r3);padding:14px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start">
+          <span style="font-size:20px">💡</span>
+          <div><strong style="color:var(--grn);font-size:13px">Quick Payment Update</strong><p style="font-size:12px;color:var(--txt3);margin-top:2px">Edit received amount and status directly, then click Save.</p></div>
+        </div>
+        <div class="fbar">
+          <div class="srch"><span class="srch-ic">🔍</span><input type="search" id="srch-pay" placeholder="Search client…" oninput="renderPayments()"></div>
+          <select class="sel" id="flt-pay-st" onchange="renderPayments()">
+            <option value="">All Payments</option>
+            <option value="unpaid">Unpaid Only</option>
+          </select>
+        </div>
+        <div class="tbl-wrap"><div class="tbl-scr">
+          <table>
+            <thead><tr>
+              <th>Client</th><th>Event</th><th>Date</th>
+              <th class="r">Invoice</th><th class="r">Received</th><th class="r">Balance</th>
+              <th class="c">Status</th><th>Update</th>
+            </tr></thead>
+            <tbody id="pay-tbody"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- FOLLOW-UP -->
+      <div class="page" id="pg-followup">
+        <div class="g3 mb" id="fu-kpis"></div>
+        <div class="sec-hd mt"><h3>🔔 Clients to Follow Up</h3></div>
+        <div id="fu-list"></div>
+      </div>
+
+      <!-- P&L -->
+      <div class="page" id="pg-pl">
+        <div class="tbl-wrap"><div class="tbl-scr">
+          <table class="pl-tbl">
+            <thead><tr>
+              <th>Month</th><th class="c">Events</th>
+              <th class="r">Invoiced</th><th class="r">Collected</th><th class="r">Outstanding</th>
+              <th class="c">Coll. Rate</th><th class="r">Expenses</th>
+              <th class="r">Net Profit</th><th class="c">Margin</th><th class="c">Status</th>
+            </tr></thead>
+            <tbody id="pl-tbody"></tbody>
+            <tfoot><tr id="pl-tfoot"></tr></tfoot>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="page" id="pg-expenses">
+        <div class="exp-grid" id="exp-grid"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="pg-settings">
+        <div class="set-card">
+          <h3>👤 Change Username</h3>
+          <div class="set-row"><label>New Username</label><input type="text" id="s-usr" placeholder="Enter new username" autocapitalize="none"></div>
+          <button class="btn btn-p btn-sm" onclick="changeUsr()">💾 Update Username</button>
+        </div>
+        <div class="set-card">
+          <h3>🔐 Change Password</h3>
+          <div class="set-row"><label>Current Password</label><input type="password" id="s-cur" placeholder="Current password"></div>
+          <div class="set-row"><label>New Password</label><input type="password" id="s-new" placeholder="New password"></div>
+          <div class="set-row"><label>Confirm Password</label><input type="password" id="s-cfm" placeholder="Confirm new password"></div>
+          <button class="btn btn-p btn-sm" onclick="changePw()">💾 Update Password</button>
+        </div>
+        <div class="set-card">
+          <h3>🗄️ Data Backup</h3>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn btn-s" onclick="exportData()">⬇️ Export JSON Backup</button>
+            <label class="btn btn-s" style="cursor:pointer">⬆️ Import JSON Backup<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+            <button class="btn btn-d" onclick="resetData()">🔄 Reset to Original 80 Events</button>
+          </div>
+        </div>
+        <div class="set-card">
+          <h3>&#x1F525; Firebase Database</h3>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;line-height:1.6">Store all your data in Google Firebase — free, real-time, works on every device. Paste your Database URL below.</p>
+          <div style="margin-bottom:12px">
+            <label style="display:block;font-size:10px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px">Firebase Database URL</label>
+            <input type="url" id="s-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+              style="width:100%;padding:9px 12px;background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:var(--r);color:var(--txt);font-size:12px;outline:none;transition:border-color .15s;box-sizing:border-box"
+              onfocus="this.style.borderColor='var(--acc)'" onblur="this.style.borderColor='var(--bdr2)'">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-p btn-sm" onclick="saveFirebaseUrl()">&#x1F525; Connect Firebase</button>
+            <button class="btn btn-s btn-sm" onclick="fbSyncNow()">&#x1F504; Sync Now</button>
+            <button class="btn btn-d btn-sm" onclick="clearFirebaseUrl()">&#x2715; Disconnect</button>
+          </div>
+          <div id="fb-status" style="margin-top:10px;font-size:12px;color:var(--txt3)"></div>
+          <details style="margin-top:16px">
+            <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--acc2);user-select:none">&#x1F4CB; How to set up Firebase (tap to expand)</summary>
+            <div style="font-size:12px;color:var(--txt3);line-height:1.9;margin-top:10px;padding:12px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)">
+              <strong style="color:var(--txt2)">Step 1.</strong> Go to <a href="https://console.firebase.google.com" target="_blank" style="color:var(--acc2)">console.firebase.google.com</a><br>
+              <strong style="color:var(--txt2)">Step 2.</strong> Click <strong>Add project</strong> &#8594; Name it (e.g. <em>infinity-production</em>) &#8594; Continue &#8594; Create project<br>
+              <strong style="color:var(--txt2)">Step 3.</strong> In left menu click <strong>Build &#8594; Realtime Database</strong><br>
+              <strong style="color:var(--txt2)">Step 4.</strong> Click <strong>Create Database</strong> &#8594; Choose any location &#8594; Select <strong>Start in test mode</strong> &#8594; Enable<br>
+              <strong style="color:var(--txt2)">Step 5.</strong> Copy the URL shown (looks like <em>https://xxx-default-rtdb.firebaseio.com</em>)<br>
+              <strong style="color:var(--txt2)">Step 6.</strong> Paste it above &#8594; Tap <strong>Connect Firebase</strong> &#8594; Done!<br><br>
+              <strong style="color:var(--amb)">&#9888; One more thing:</strong> In Firebase, go to <strong>Rules</strong> tab and set both <em>read</em> and <em>write</em> to <strong>true</strong>, then click Publish.
+            </div>
+          </details>
+        </div>
+
+        <div class="set-card">
+          <h3>ℹ️ App Info</h3>
+          <p style="font-size:12px;color:var(--txt3);line-height:1.7">
+            <strong style="color:var(--txt2)">Infinity Production Admin v3.0</strong><br>
+            80 events pre-loaded · FY 2026<br>
+            Data stored locally in browser (localStorage)<br>
+            Export JSON weekly to back up your data
+          </p>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bnav">
+    <div class="bnav-inner">
+      <button class="bn on" id="bn-dashboard" onclick="go('dashboard')"><span class="bni">📊</span>Dashboard</button>
+      <button class="bn" id="bn-events" onclick="go('events')"><span class="bni">📋</span>Events</button>
+      <button class="bn-add" onclick="go('add')"><div class="bn-add-ico">＋</div><span style="font-size:10px;font-weight:600;color:var(--acc2)">Add</span></button>
+      <button class="bn" id="bn-followup" onclick="go('followup')"><span class="bni">🔔</span>Follow Up<span class="badge-ct" id="nb-fu-mob" style="display:none">0</span></button>
+      <button class="bn" id="bn-pl" onclick="go('pl')"><span class="bni">📈</span>P&L</button>
+    </div>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <div class="m-hd"><h3>✏️ Edit Event</h3><button class="m-x" onclick="closeModal('edit-modal')">✕</button></div>
+    <div class="m-bd">
+      <input type="hidden" id="e-id">
+      <div class="frow">
+        <div class="fg2"><label>Date</label><input type="date" id="e-date"></div>
+        <div class="fg2"><label>Month</label>
+          <select id="e-mon">
+            <option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option>
+            <option>May</option><option>Jun</option><option>Jul</option><option>Aug</option>
+            <option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full"><div class="fg2"><label>Client Name</label><input type="text" id="e-client"></div></div>
+      <div class="frow full"><div class="fg2"><label>Event Description</label><input type="text" id="e-desc"></div></div>
+      <div class="frow">
+        <div class="fg2"><label>Category</label>
+          <select id="e-cat">
+            <option>Wedding</option><option>Birthday</option><option>Anniversary</option>
+            <option>Corporate</option><option>Function</option><option>Baby</option>
+            <option>Religious</option><option>Shoot</option><option>Home Event</option>
+          </select>
+        </div>
+        <div class="fg2"><label>Phone</label><input type="tel" id="e-phone"></div>
+      </div>
+      <div class="frow">
+        <div class="fg2"><label>Invoice (₹)</label><input type="number" id="e-inv" min="0"></div>
+        <div class="fg2"><label>Received (₹)</label><input type="number" id="e-rec" min="0"></div>
+      </div>
+      <div class="frow">
+        <div class="fg2"><label>Status</label>
+          <select id="e-st"><option>Paid</option><option>Pending</option><option>Partial</option></select>
+        </div>
+        <div class="fg2"><label>Notes</label><input type="text" id="e-notes"></div>
+      </div>
+    </div>
+    <div class="m-ft">
+      <button class="btn btn-s" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn btn-p" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-bg" id="del-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="m-hd"><h3>🗑️ Delete Event</h3><button class="m-x" onclick="closeModal('del-modal')">✕</button></div>
+    <div class="m-bd">
+      <p style="color:var(--txt2);font-size:13px;margin-bottom:10px">Are you sure you want to delete this event? This cannot be undone.</p>
+      <div style="background:var(--red-bg);border:1px solid var(--red-bdr);border-radius:var(--r);padding:12px;font-size:13px;font-weight:600" id="del-info"></div>
+    </div>
+    <div class="m-ft">
+      <button class="btn btn-s" onclick="closeModal('del-modal')">Cancel</button>
+      <button class="btn btn-d" onclick="confirmDel()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADER OVERLAY -->
+<div id="loader" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(7,9,15,.92);backdrop-filter:blur(10px);flex-direction:column;align-items:center;justify-content:center;gap:16px">
+  <div style="width:40px;height:40px;border:3px solid rgba(124,106,247,.25);border-top-color:#7c6af7;border-radius:50%;animation:spin .75s linear infinite"></div>
+  <p id="loader-msg" style="color:var(--txt2);font-size:13px;font-weight:500;letter-spacing:.2px"></p>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<!-- TOAST -->
+<div id="toast"><div class="ti" id="ti"></div></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════
+const PASS_KEY = 'ip_pass_v3';
+const USER_KEY = 'ip_user_v3';
+const DATA_KEY = 'ip_data_v3';
+const EXP_KEY  = 'ip_exp_v3';
+const DEFAULT_USER = 'neeraj';
+const DEFAULT_PASS = 'Infinity2026';
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const EXP_CATS = ['Freelancers/Staff','Equipment/Gear','Travel','Marketing','Software/Edit','Misc'];
+
+// ═══════════════════════════════════════════════
+// SEED DATA — 94 verified events from Excel
+// Jan=196500, Feb=323000, Mar=444500, Apr=267000, May=581000, Jun=194000
+// ═══════════════════════════════════════════════
+const SEED = [
+  {id:1,date:'2026-01-13',mo:'Jan',client:'Auto Centar',ev:'Car Launching',cat:'Corporate',ph:'',inv:11000,rec:11000,st:'Paid',notes:''},
+  {id:2,date:'2026-01-02',mo:'Jan',client:'Sneh sir Jashne',ev:'Lohri Function',cat:'Function',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:3,date:'2026-01-03',mo:'Jan',client:'DR PRINCE JAIN',ev:'mjm cricket',cat:'Corporate',ph:'',inv:25000,rec:0,st:'Pending',notes:''},
+  {id:4,date:'2026-01-08',mo:'Jan',client:'Shyam Bhajan',ev:'daxis',cat:'Function',ph:'',inv:8000,rec:8000,st:'Paid',notes:''},
+  {id:5,date:'2026-01-09',mo:'Jan',client:'Noopur Mam',ev:'Birthday Shoot @ korba',cat:'Birthday',ph:'',inv:16000,rec:16000,st:'Paid',notes:''},
+  {id:6,date:'2026-01-11',mo:'Jan',client:'Rishabh X Sandesha',ev:'Post Wedding film',cat:'Wedding',ph:'',inv:10000,rec:10000,st:'Paid',notes:''},
+  {id:7,date:'2026-01-11',mo:'Jan',client:'mitali mam',ev:'bio data',cat:'Shoot',ph:'',inv:5000,rec:0,st:'Pending',notes:''},
+  {id:8,date:'2026-01-15',mo:'Jan',client:'Shivam Lamba',ev:'Lohri Function @ Harimagalam',cat:'Function',ph:'',inv:15000,rec:15000,st:'Paid',notes:''},
+  {id:9,date:'2026-01-15',mo:'Jan',client:'School Farewell',ev:'School farewell @ stay orra',cat:'Corporate',ph:'',inv:8500,rec:8500,st:'Paid',notes:''},
+  {id:10,date:'2026-01-17',mo:'Jan',client:'Ruchika kaur tib',ev:'Lohri Function @ Hotel Motel BSP',cat:'Function',ph:'',inv:26000,rec:26000,st:'Paid',notes:''},
+  {id:11,date:'2026-01-23',mo:'Jan',client:'Rishabh sir',ev:'Chuda fun @ home',cat:'Wedding',ph:'',inv:8000,rec:8000,st:'Paid',notes:''},
+  {id:12,date:'2026-01-23',mo:'Jan',client:'sanskar mittal',ev:'engagement @ jashn',cat:'Wedding',ph:'',inv:25000,rec:25000,st:'Paid',notes:''},
+  {id:13,date:'2026-01-26',mo:'Jan',client:'Paras sir',ev:'Pooja',cat:'Religious',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:14,date:'2026-01-27',mo:'Jan',client:'Dr Ashish Agarwal',ev:'Hospital inauguration',cat:'Corporate',ph:'',inv:8000,rec:8000,st:'Paid',notes:''},
+  {id:15,date:'2026-01-29',mo:'Jan',client:'Aman Tiwari',ev:'Jalwa',cat:'Function',ph:'',inv:25000,rec:20000,st:'Pending',notes:''},
+  {id:16,date:'2026-01-30',mo:'Jan',client:'dr siddique pre shoot',ev:'dr siddique pre shoot',cat:'Shoot',ph:'',inv:6000,rec:0,st:'Pending',notes:''},
+  {id:17,date:'2026-02-01',mo:'Feb',client:'Raju hotel',ev:'Birthday',cat:'Birthday',ph:'',inv:25000,rec:25000,st:'Paid',notes:''},
+  {id:18,date:'2026-02-01',mo:'Feb',client:'Deepak agrawal',ev:'Home ritual',cat:'Home Event',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:19,date:'2026-02-03',mo:'Feb',client:'Riddhima mam',ev:'interior shoot',cat:'Shoot',ph:'',inv:15000,rec:15000,st:'Paid',notes:''},
+  {id:20,date:'2026-02-07',mo:'Feb',client:'Garima mam, home Event',ev:'Simant Sanskar',cat:'Religious',ph:'',inv:4000,rec:0,st:'Pending',notes:''},
+  {id:21,date:'2026-02-08',mo:'Feb',client:'Home innograction',ev:'Home innograction',cat:'Function',ph:'',inv:9000,rec:9000,st:'Pending',notes:''},
+  {id:22,date:'2026-02-10',mo:'Feb',client:'Dr Sehbaz Alam',ev:'kamal sir',cat:'Function',ph:'',inv:4000,rec:4000,st:'Paid',notes:''},
+  {id:23,date:'2026-02-14',mo:'Feb',client:'JCI Valentine\'s Day',ev:'JCI Valentine\'s Day',cat:'Function',ph:'',inv:2000,rec:2000,st:'Paid',notes:''},
+  {id:24,date:'2026-02-15',mo:'Feb',client:'Pali mahotsav',ev:'Pali mahotsav',cat:'Function',ph:'',inv:100000,rec:100000,st:'Paid',notes:''},
+  {id:25,date:'2026-02-03',mo:'Feb',client:'jk jwellers',ev:'jalwa fun @ Jashn Resort',cat:'Function',ph:'',inv:15000,rec:0,st:'Paid',notes:''},
+  {id:26,date:'2026-02-26',mo:'Feb',client:'Ashu Singh',ev:'Home Inograction',cat:'Home Event',ph:'7987019550',inv:23000,rec:23000,st:'Pending',notes:''},
+  {id:27,date:'2026-02-07',mo:'Feb',client:'Anniversary',ev:'Wedding Recption',cat:'Wedding',ph:'',inv:0,rec:0,st:'Paid',notes:''},
+  {id:28,date:'2026-02-01',mo:'Feb',client:'Rajan Barnwal 1 March',ev:'Home Inograction',cat:'Home Event',ph:'',inv:25000,rec:0,st:'Pending',notes:''},
+  {id:29,date:'2026-02-01',mo:'Feb',client:'Sneh sir jashn',ev:'Sneh sir jashn',cat:'Function',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:30,date:'2026-02-01',mo:'Feb',client:'BNI',ev:'Launching',cat:'Corporate',ph:'',inv:31000,rec:31000,st:'Pending',notes:''},
+  {id:31,date:'2026-02-01',mo:'Feb',client:'epsilon-composite',ev:'epsilon-composite',cat:'Function',ph:'',inv:40000,rec:40000,st:'Pending',notes:''},
+  {id:32,date:'2026-02-01',mo:'Feb',client:'Harshpal sir',ev:'Wedding Anniversary',cat:'Wedding',ph:'',inv:5000,rec:5000,st:'Pending',notes:''},
+  {id:33,date:'2026-02-01',mo:'Feb',client:'yogesh sir er',ev:'Wedding Anniversary',cat:'Wedding',ph:'',inv:25000,rec:20000,st:'Pending',notes:''},
+  {id:34,date:'2026-03-01',mo:'Mar',client:'SANSKAR AND SHRADDHA',ev:'Wedding reception @ Jashne resort',cat:'Wedding',ph:'',inv:75000,rec:75000,st:'Paid',notes:''},
+  {id:35,date:'2026-03-02',mo:'Mar',client:'dr Siddhiki',ev:'Drone aerial shot',cat:'Corporate',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:36,date:'2026-03-05',mo:'Mar',client:'Ashish Bhavnani',ev:'Hospital inauguration @ 5 - 6 - 7 March',cat:'Corporate',ph:'',inv:35000,rec:35000,st:'Pending',notes:''},
+  {id:37,date:'2026-03-07',mo:'Mar',client:'Bhavya Jain',ev:'Car delivery, Video',cat:'Corporate',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:38,date:'2026-03-10',mo:'Mar',client:'Aanchal Agrawal',ev:'birthday shoot',cat:'Birthday',ph:'',inv:2500,rec:2500,st:'Paid',notes:''},
+  {id:39,date:'2026-03-10',mo:'Mar',client:'Ayush Agrwal',ev:'Biodata shoot',cat:'Shoot',ph:'',inv:4000,rec:4000,st:'Paid',notes:''},
+  {id:40,date:'2026-03-13',mo:'Mar',client:'Tushar Modi',ev:'Engagement shoot @ Ambikapur',cat:'Wedding',ph:'',inv:14000,rec:14000,st:'Paid',notes:''},
+  {id:41,date:'2026-03-16',mo:'Mar',client:'Neeraj Asrani',ev:'SPL cricket',cat:'Corporate',ph:'',inv:45000,rec:45000,st:'Paid',notes:''},
+  {id:42,date:'2026-03-18',mo:'Mar',client:'swastik birthday',ev:'top n town',cat:'Birthday',ph:'',inv:3000,rec:0,st:'Pending',notes:''},
+  {id:43,date:'2026-03-19',mo:'Mar',client:'Rahul Choudry',ev:'Hindu Kranti Sinha',cat:'Function',ph:'',inv:100000,rec:90000,st:'Pending',notes:''},
+  {id:44,date:'2026-03-19',mo:'Mar',client:'Ayush Agrwal',ev:'baby welcome',cat:'Baby',ph:'',inv:5000,rec:5000,st:'Paid',notes:''},
+  {id:45,date:'2026-03-21',mo:'Mar',client:'nikhil mittal',ev:'Gangoor pooja @ katghora',cat:'Religious',ph:'',inv:5000,rec:5000,st:'Paid',notes:''},
+  {id:46,date:'2026-03-22',mo:'Mar',client:'dinesh soni',ev:'babyshoot @ korba',cat:'Baby',ph:'',inv:6000,rec:6000,st:'Paid',notes:''},
+  {id:47,date:'2026-03-22',mo:'Mar',client:'farhan sir',ev:'home inauguration @ korba',cat:'Home Event',ph:'',inv:4000,rec:4000,st:'Paid',notes:''},
+  {id:48,date:'2026-03-23',mo:'Mar',client:'surya sir',ev:'baby shoot @ korba',cat:'Baby',ph:'',inv:6000,rec:6000,st:'Paid',notes:''},
+  {id:49,date:'2026-03-26',mo:'Mar',client:'Raigar',ev:'Raigar',cat:'Function',ph:'',inv:40000,rec:40000,st:'Paid',notes:''},
+  {id:50,date:'2026-03-26',mo:'Mar',client:'Jatin Agarwal',ev:'Bageshwar Dham',cat:'Religious',ph:'',inv:100000,rec:100000,st:'Paid',notes:''},
+  {id:51,date:'2026-04-04',mo:'Apr',client:'Adani power',ev:'drone shoot',cat:'Corporate',ph:'',inv:10000,rec:0,st:'Pending',notes:''},
+  {id:52,date:'2026-04-04',mo:'Apr',client:'60th Birthday',ev:'kanny sir mom',cat:'Birthday',ph:'',inv:0,rec:0,st:'Pending',notes:''},
+  {id:53,date:'2026-04-06',mo:'Apr',client:'the mums kitchen',ev:'the mums kitchen',cat:'Function',ph:'',inv:3000,rec:3000,st:'Paid',notes:''},
+  {id:54,date:'2026-04-13',mo:'Apr',client:'Yuvaan birthday',ev:'birthday',cat:'Birthday',ph:'',inv:62000,rec:62000,st:'Paid',notes:''},
+  {id:55,date:'2026-04-14',mo:'Apr',client:'T n bajaj',ev:'Jci',cat:'Function',ph:'',inv:6000,rec:6000,st:'Pending',notes:''},
+  {id:56,date:'2026-04-14',mo:'Apr',client:'RAHUL AGARWAL',ev:'Wedding Rituls',cat:'Wedding',ph:'',inv:80000,rec:80000,st:'Pending',notes:''},
+  {id:57,date:'2026-04-16',mo:'Apr',client:'pankaj sir',ev:'Born baby shoot',cat:'Baby',ph:'',inv:3000,rec:0,st:'Pending',notes:''},
+  {id:58,date:'2026-04-17',mo:'Apr',client:'Jitendra flore',ev:'Becon school reuinon',cat:'Corporate',ph:'',inv:16000,rec:10000,st:'Pending',notes:''},
+  {id:59,date:'2026-04-17',mo:'Apr',client:'Bhumi mam',ev:'25th Annivrsry',cat:'Function',ph:'',inv:27000,rec:27000,st:'Paid',notes:''},
+  {id:60,date:'2026-04-21',mo:'Apr',client:'Dr Rajiv singh',ev:'Birthday',cat:'Birthday',ph:'',inv:25000,rec:25000,st:'Paid',notes:''},
+  {id:61,date:'2026-04-24',mo:'Apr',client:'Pranshu sir',ev:'Enngement',cat:'Wedding',ph:'',inv:25000,rec:25000,st:'Paid',notes:''},
+  {id:62,date:'2026-04-24',mo:'Apr',client:'swanil sir',ev:'birthday',cat:'Birthday',ph:'',inv:10000,rec:10000,st:'Paid',notes:''},
+  {id:63,date:'2026-05-03',mo:'May',client:'Ayush Agarwal',ev:'Jalwa',cat:'Function',ph:'',inv:15000,rec:15000,st:'Pending',notes:''},
+  {id:64,date:'2026-05-05',mo:'May',client:'Himanshu agrawal Kathgora',ev:'Home ritual',cat:'Home Event',ph:'',inv:20000,rec:20000,st:'Pending',notes:''},
+  {id:65,date:'2026-05-10',mo:'May',client:'Suresh chouhan',ev:'Engagement',cat:'Wedding',ph:'',inv:10000,rec:9000,st:'Pending',notes:''},
+  {id:66,date:'2026-05-11',mo:'May',client:'Ak Sinha',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:150000,rec:150000,st:'Pending',notes:''},
+  {id:67,date:'2026-05-14',mo:'May',client:'Nikki mam',ev:'Home inauguration',cat:'Home Event',ph:'',inv:17500,rec:17500,st:'Paid',notes:''},
+  {id:68,date:'2026-05-25',mo:'May',client:'Mukesh goyel katghora',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:65000,rec:20000,st:'Pending',notes:''},
+  {id:69,date:'2026-05-28',mo:'May',client:'Tushar Singhaniya',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:91000,rec:81000,st:'Pending',notes:''},
+  {id:70,date:'2026-05-02',mo:'May',client:'Dr Dinesh Soni',ev:'Inograction',cat:'Corporate',ph:'',inv:35000,rec:15000,st:'Pending',notes:''},
+  {id:71,date:'2026-05-01',mo:'May',client:'tushar modi',ev:'Home ritual',cat:'Home Event',ph:'',inv:85000,rec:0,st:'Pending',notes:''},
+  {id:72,date:'2026-05-08',mo:'May',client:'Tanishq RB Fules',ev:'Anniversary',cat:'Anniversary',ph:'',inv:3000,rec:3000,st:'Pending',notes:''},
+  {id:73,date:'2026-05-09',mo:'May',client:'Ayush Agarwal',ev:'Baby Shower',cat:'Baby',ph:'',inv:8500,rec:8500,st:'Pending',notes:''},
+  {id:74,date:'2026-05-17',mo:'May',client:'DR siddhiki',ev:'Coco Birthday',cat:'Birthday',ph:'',inv:10000,rec:0,st:'Pending',notes:''},
+  {id:75,date:'2026-05-15',mo:'May',client:'Saket Budhiya',ev:'Baby Shower',cat:'Baby',ph:'',inv:20000,rec:20000,st:'Pending',notes:''},
+  {id:76,date:'2026-05-15',mo:'May',client:'Rakesh Bansal',ev:'Engagement',cat:'Wedding',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
+  {id:77,date:'2026-05-23',mo:'May',client:'Shubham Agarawal',ev:'Birthday',cat:'Birthday',ph:'',inv:7000,rec:7000,st:'Pending',notes:''},
+  {id:78,date:'2026-05-23',mo:'May',client:'Nitsh sir Cashma Ghar',ev:'Event',cat:'Function',ph:'',inv:7000,rec:7000,st:'Pending',notes:''},
+  {id:79,date:'2026-05-20',mo:'May',client:'Abhishek Agrawal',ev:'Shop Inaugration',cat:'Corporate',ph:'',inv:4000,rec:0,st:'Pending',notes:''},
+  {id:80,date:'2026-05-18',mo:'May',client:'Harshpal sir',ev:'Eicher Dilevery',cat:'Corporate',ph:'',inv:11000,rec:11000,st:'Pending',notes:''},
+  {id:81,date:'2026-05-29',mo:'May',client:'Devashish kedia',ev:'BNI presentation',cat:'Corporate',ph:'',inv:7000,rec:7000,st:'Pending',notes:''},
+  {id:82,date:'2026-06-02',mo:'Jun',client:'Ankita Mam',ev:'Trisha 5th Birthday',cat:'Birthday',ph:'',inv:6000,rec:6000,st:'Pending',notes:''},
+  {id:83,date:'2026-06-02',mo:'Jun',client:'Harshpal sir',ev:'Eicher Dilevery',cat:'Corporate',ph:'',inv:9000,rec:5000,st:'Pending',notes:''},
+  {id:84,date:'2026-06-03',mo:'Jun',client:'gorav goyal',ev:'biodata',cat:'Shoot',ph:'',inv:5000,rec:5000,st:'Pending',notes:''},
+  {id:85,date:'2026-06-06',mo:'Jun',client:'DK hospital',ev:'baby shoot',cat:'Baby',ph:'',inv:5000,rec:5000,st:'Pending',notes:''},
+  {id:86,date:'2026-06-14',mo:'Jun',client:'nancy mam/ pratik jain',ev:'biodata shoot',cat:'Shoot',ph:'',inv:7000,rec:7000,st:'Pending',notes:''},
+  {id:87,date:'2026-06-16',mo:'Jun',client:'Monishka budhiya',ev:'maternity shoot',cat:'Shoot',ph:'',inv:12000,rec:0,st:'Pending',notes:''},
+  {id:88,date:'2026-06-17',mo:'Jun',client:'sunny bhatiya',ev:'GMMCO Dozerr',cat:'Corporate',ph:'',inv:9000,rec:0,st:'Pending',notes:''},
+  {id:89,date:'2026-06-24',mo:'Jun',client:'meera resort',ev:'kashvi 2nd birthday',cat:'Birthday',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
+  {id:90,date:'2026-06-25',mo:'Jun',client:'Sandeep singh',ev:'maternity shoot',cat:'Shoot',ph:'',inv:5000,rec:0,st:'Pending',notes:''},
+  {id:91,date:'2026-06-30',mo:'Jun',client:'Sanjay & Mamta',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:60000,rec:60000,st:'Pending',notes:''},
+  {id:92,date:'2026-06-30',mo:'Jun',client:'jatin agarwal',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
+  {id:93,date:'2026-06-29',mo:'Jun',client:'sakshi malti',ev:'home rituales',cat:'Home Event',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
+  {id:94,date:'2026-06-21',mo:'Jun',client:'Ritu Agrawal',ev:'jalwa',cat:'Function',ph:'',inv:31000,rec:0,st:'Pending',notes:''},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let E = [], X = {}, delId = null, charts = {}, curPage = 'dashboard';
+
+// ═══════════════════════════════════════════════
+// INIT — runs on DOMContentLoaded
+// ═══════════════════════════════════════════════
+function init() {
+  // Set date
+  document.getElementById('tb-date').textContent =
+    new Date().toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+  // Load data
+  try {
+    const s = localStorage.getItem(DATA_KEY);
+    E = s ? JSON.parse(s) : JSON.parse(JSON.stringify(SEED));
+    if (!s) localStorage.setItem(DATA_KEY, JSON.stringify(E));
+  } catch(e) {
+    E = JSON.parse(JSON.stringify(SEED));
+    localStorage.setItem(DATA_KEY, JSON.stringify(E));
+  }
+  try {
+    const x = localStorage.getItem(EXP_KEY);
+    X = x ? JSON.parse(x) : {};
+  } catch(e) { X = {}; }
+
+  // Login form submit
+  document.getElementById('lform').addEventListener('submit', function(ev) {
+    ev.preventDefault();
+    const u = document.getElementById('lusr').value.trim().toLowerCase();
+    const p = document.getElementById('lpass').value;
+    if (u === getUser().toLowerCase() && p === getPass()) {
+      loginSuccess();
+    } else {
+      const err = document.getElementById('lerr');
+      err.classList.add('show');
+      document.getElementById('lpass').value = '';
+      document.getElementById('lpass').focus();
+      // Shake animation
+      const box = document.querySelector('.lbox');
+      box.style.animation = 'none';
+      box.offsetHeight; // reflow
+      box.style.animation = 'shake .35s ease';
+    }
+  });
+
+  // Clear error on input
+  ['lusr','lpass'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      document.getElementById('lerr').classList.remove('show');
+    });
+  });
+
+  // Eye toggle
+  document.getElementById('eye-btn').addEventListener('click', function() {
+    const inp = document.getElementById('lpass');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    this.textContent = show ? '🙈' : '👁';
+  });
+
+  // Escape key closes modals
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeModal('edit-modal');
+      closeModal('del-modal');
+      closeSB();
+    }
+  });
+
+  // Focus username
+  setTimeout(() => document.getElementById('lusr').focus(), 100);
+}
+
+// shake animation
+const styleEl = document.createElement('style');
+styleEl.textContent = '@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}';
+document.head.appendChild(styleEl);
+
+async function loginSuccess() {
+  const ls = document.getElementById('login-screen');
+  const app = document.getElementById('app');
+  ls.classList.add('hide');
+  app.classList.add('show');
+  // Update UI with username
+  const uname = getUser();
+  const display = uname.charAt(0).toUpperCase() + uname.slice(1);
+  document.getElementById('u-nm').textContent = display;
+  document.getElementById('u-av').textContent = uname.charAt(0).toUpperCase();
+  // Sync from Firebase on login if configured
+  if (getFbUrl()) {
+    showLoader('Loading your data from Firebase…');
+    await fbRead();
+    hideLoader();
+    const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    setFbStatus('Last synced at ' + t, 'var(--grn)');
+  }
+  // Pre-fill the URL input in Settings if already configured
+  const urlInput = document.getElementById('s-fb-url');
+  if (urlInput && getFbUrl()) urlInput.value = getFbUrl();
+  updateBadges();
+  renderDash();
+}
+
+function doLogout() {
+  const ls = document.getElementById('login-screen');
+  const app = document.getElementById('app');
+  app.classList.remove('show');
+  ls.classList.remove('hide');
+  document.getElementById('lusr').value = '';
+  document.getElementById('lpass').value = '';
+  document.getElementById('lerr').classList.remove('show');
+  setTimeout(() => document.getElementById('lusr').focus(), 100);
+}
+
+// ═══════════════════════════════════════════════
+// STORAGE HELPERS
+// ═══════════════════════════════════════════════
+function save() {
+  try { localStorage.setItem(DATA_KEY, JSON.stringify(E)); } catch(e) {}
+  fbWrite('events');
+}
+function saveX() {
+  try { localStorage.setItem(EXP_KEY, JSON.stringify(X)); } catch(e) {}
+  fbWrite('expenses');
+}
+function getPass() { return localStorage.getItem(PASS_KEY) || DEFAULT_PASS; }
+function getUser() { return localStorage.getItem(USER_KEY) || DEFAULT_USER; }
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const TITLES = {
+  dashboard: ['Dashboard', 'Year overview & analytics'],
+  events:    ['All Events', 'All 2026 events'],
+  add:       ['Add New Event', 'Add a new booking'],
+  payments:  ['Record Payment', 'Update received payments'],
+  followup:  ['Follow-Up Tracker', 'Clients with pending balances'],
+  pl:        ['P&L Summary', 'Monthly profit & loss'],
+  expenses:  ['Expenses', 'Monthly expense tracking'],
+  settings:  ['Settings', 'Account & data'],
+};
+
+function go(page) {
+  // Pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('pg-' + page).classList.add('on');
+
+  // Sidebar nav
+  document.querySelectorAll('.nl').forEach(n => n.classList.remove('on'));
+  const nl = document.getElementById('nl-' + page);
+  if (nl) nl.classList.add('on');
+
+  // Bottom nav
+  document.querySelectorAll('.bn').forEach(n => n.classList.remove('on'));
+  const bn = document.getElementById('bn-' + page);
+  if (bn) bn.classList.add('on');
+
+  // Title
+  const t = TITLES[page] || [page, ''];
+  document.getElementById('pg-title').textContent = t[0];
+  document.getElementById('pg-sub').textContent = t[1];
+
+  curPage = page;
+  closeSB();
+  renderPage(page);
+}
+
+function renderPage(p) {
+  if (p === 'dashboard') renderDash();
+  else if (p === 'events') renderEvents();
+  else if (p === 'payments') renderPayments();
+  else if (p === 'followup') renderFollowUp();
+  else if (p === 'pl') renderPL();
+  else if (p === 'expenses') renderExpenses();
+}
+
+function openSB() {
+  document.getElementById('sb').classList.add('open');
+  document.getElementById('ov').classList.add('on');
+}
+function closeSB() {
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('ov').classList.remove('on');
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function inr(n) {
+  if (!n && n !== 0) return '—';
+  if (n === 0) return '₹0';
+  return '₹' + Number(n).toLocaleString('en-IN');
+}
+function bal(e) { return (e.inv || 0) - (e.rec || 0); }
+function daysAgo(d) { return Math.floor((Date.now() - new Date(d).getTime()) / 86400000); }
+function flag(e) {
+  const b = bal(e), d = daysAgo(e.date);
+  if (e.st !== 'Paid' && b > 0 && d > 30) return 'over';
+  if (e.st !== 'Paid' && b > 0) return 'follow';
+  return '';
+}
+function bHtml(st) {
+  if (st === 'Paid') return '<span class="bdg b-paid">✅ Paid</span>';
+  if (st === 'Pending') return '<span class="bdg b-pend">⏳ Pending</span>';
+  if (st === 'Partial') return '<span class="bdg b-part">🔵 Partial</span>';
+  return '';
+}
+function cpHtml(cat) {
+  return `<span class="cp cp-${cat.replace(/\s+/g,'')}">${cat}</span>`;
+}
+function fHtml(f) {
+  if (f === 'over') return '<span class="bdg b-over">🔴 Overdue</span>';
+  if (f === 'follow') return '<span class="bdg b-pend">⏳ Follow</span>';
+  return '';
+}
+function moData(m) {
+  const evs = E.filter(e => e.mo === m);
+  const inv = evs.reduce((s, e) => s + (e.inv || 0), 0);
+  const rec = evs.reduce((s, e) => s + (e.rec || 0), 0);
+  const out = evs.reduce((s, e) => s + bal(e), 0);
+  const exp = EXP_CATS.reduce((s, c) => s + ((X[m] && X[m][c]) || 0), 0);
+  return { evs, inv, rec, out, exp, n: evs.length };
+}
+function updateBadges() {
+  const n = E.filter(e => e.st !== 'Paid' && bal(e) > 0).length;
+  ['nb-fu', 'nb-fu-mob'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = n; el.style.display = n ? 'inline' : 'none'; }
+  });
+}
+function toast(msg, type) {
+  const ti = document.getElementById('ti');
+  ti.textContent = msg;
+  ti.className = 'ti show' + (type === 'err' ? ' err' : ' ok');
+  clearTimeout(ti._t);
+  ti._t = setTimeout(() => ti.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════
+// AUTH SETTINGS
+// ═══════════════════════════════════════════════
+function changeUsr() {
+  const u = document.getElementById('s-usr').value.trim();
+  if (!u) { toast('Username cannot be empty', 'err'); return; }
+  localStorage.setItem(USER_KEY, u);
+  document.getElementById('s-usr').value = '';
+  document.getElementById('u-nm').textContent = u.charAt(0).toUpperCase() + u.slice(1);
+  document.getElementById('u-av').textContent = u.charAt(0).toUpperCase();
+  toast('✅ Username updated!');
+}
+function changePw() {
+  const c = document.getElementById('s-cur').value;
+  const n = document.getElementById('s-new').value;
+  const f = document.getElementById('s-cfm').value;
+  if (c !== getPass()) { toast('Current password is wrong', 'err'); return; }
+  if (!n.trim()) { toast('New password cannot be empty', 'err'); return; }
+  if (n !== f) { toast('Passwords do not match', 'err'); return; }
+  localStorage.setItem(PASS_KEY, n);
+  document.getElementById('s-cur').value = '';
+  document.getElementById('s-new').value = '';
+  document.getElementById('s-cfm').value = '';
+  toast('✅ Password updated!');
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDash() {
+  const totInv = E.reduce((s, e) => s + (e.inv || 0), 0);
+  const totRec = E.reduce((s, e) => s + (e.rec || 0), 0);
+  const totBal = E.reduce((s, e) => s + bal(e), 0);
+  const totExp = MONTHS.reduce((s, m) => s + moData(m).exp, 0);
+  const cr = totInv ? Math.round(totRec / totInv * 100) : 0;
+  const pending = E.filter(e => e.st !== 'Paid' && bal(e) > 0).length;
+  const overdue = E.filter(e => flag(e) === 'over').length;
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kc kc-blu"><div class="kc-glow"></div><div class="kc-ico">💼</div>
+      <div class="kc-lbl">Total Invoiced</div><div class="kc-val">${inr(totInv)}</div>
+      <div class="kc-sub">${E.length} events · FY 2026</div>
+      <div class="prog"><div class="pb" style="width:100%"></div></div></div>
+    <div class="kc kc-grn"><div class="kc-glow"></div><div class="kc-ico">✅</div>
+      <div class="kc-lbl">Total Collected</div><div class="kc-val">${inr(totRec)}</div>
+      <div class="kc-sub">Collection rate: ${cr}%</div>
+      <div class="prog"><div class="pb" style="width:${cr}%"></div></div></div>
+    <div class="kc kc-red"><div class="kc-glow"></div><div class="kc-ico">⏳</div>
+      <div class="kc-lbl">Outstanding Balance</div><div class="kc-val">${inr(totBal)}</div>
+      <div class="kc-sub">${pending} due${overdue ? ' · ' + overdue + ' overdue' : ''}</div>
+      <div class="prog"><div class="pb" style="width:${totInv ? Math.round(totBal / totInv * 100) : 0}%"></div></div></div>
+    <div class="kc kc-cyn"><div class="kc-glow"></div><div class="kc-ico">🏆</div>
+      <div class="kc-lbl">Net Profit</div><div class="kc-val">${inr(totRec - totExp)}</div>
+      <div class="kc-sub">After expenses: ${inr(totExp)}</div>
+      <div class="prog"><div class="pb" style="width:${totRec ? Math.round((totRec - totExp) / totRec * 100) : 0}%"></div></div></div>
+  `;
+  renderCharts();
+}
+
+function dc(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+
+function renderCharts() {
+  const mo = MONTHS;
+  const inv = mo.map(m => moData(m).inv);
+  const rec = mo.map(m => moData(m).rec);
+  const rates = mo.map(m => { const d = moData(m); return d.inv ? Math.round(d.rec / d.inv * 100) : 0; });
+  const catCt = {};
+  E.forEach(e => { catCt[e.cat] = (catCt[e.cat] || 0) + 1; });
+  const stCt = {
+    Paid: E.filter(e => e.st === 'Paid').length,
+    Pending: E.filter(e => e.st === 'Pending').length,
+    Partial: E.filter(e => e.st === 'Partial').length
+  };
+  const gc = 'rgba(255,255,255,.05)', tc = '#4a5568', lc = '#8892a4', fn = {size:11,family:'Inter'};
+  const base = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:lc,font:fn,boxWidth:10}}},
+    scales:{x:{grid:{color:gc},ticks:{color:tc,font:fn}},y:{grid:{color:gc},ticks:{color:tc,font:fn}}}
+  };
+  const palette = ['rgba(244,114,182,.7)','rgba(251,191,36,.7)','rgba(96,165,250,.7)','rgba(34,211,238,.7)','rgba(192,132,252,.7)','rgba(34,197,94,.7)','rgba(251,146,60,.7)','rgba(248,113,113,.7)','rgba(148,163,184,.7)'];
+
+  dc('m'); charts.m = new Chart(document.getElementById('ch-monthly'), {
+    type:'bar', data:{labels:mo,datasets:[
+      {label:'Invoiced',data:inv,backgroundColor:'rgba(96,165,250,.5)',borderColor:'#60a5fa',borderWidth:1,borderRadius:4},
+      {label:'Collected',data:rec,backgroundColor:'rgba(34,197,94,.5)',borderColor:'#22c55e',borderWidth:1,borderRadius:4}
+    ]},
+    options:{...base,plugins:{...base.plugins,tooltip:{callbacks:{label:c=>'₹'+c.parsed.y.toLocaleString('en-IN')}}}}
+  });
+
+  dc('c'); charts.c = new Chart(document.getElementById('ch-cat'), {
+    type:'doughnut', data:{labels:Object.keys(catCt),datasets:[{data:Object.values(catCt),backgroundColor:palette,borderWidth:2,borderColor:'#0d1117'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:lc,font:fn,boxWidth:9,padding:8}}}}
+  });
+
+  dc('r'); charts.r = new Chart(document.getElementById('ch-rate'), {
+    type:'line', data:{labels:mo,datasets:[{label:'Collection %',data:rates,borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.08)',tension:.4,fill:true,pointBackgroundColor:'#22d3ee',pointRadius:4}]},
+    options:{...base,scales:{...base.scales,y:{...base.scales.y,min:0,max:100,ticks:{color:tc,font:fn,callback:v=>v+'%'}}},plugins:{...base.plugins,tooltip:{callbacks:{label:c=>c.parsed.y+'%'}}}}
+  });
+
+  dc('s'); charts.s = new Chart(document.getElementById('ch-status'), {
+    type:'doughnut', data:{labels:['Paid','Pending','Partial'],datasets:[{data:[stCt.Paid,stCt.Pending,stCt.Partial],backgroundColor:['rgba(34,197,94,.7)','rgba(251,191,36,.7)','rgba(96,165,250,.7)'],borderWidth:2,borderColor:'#0d1117'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:lc,font:fn,boxWidth:9,padding:8}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════════
+function renderEvents() {
+  const q = (document.getElementById('srch-ev')?.value || '').toLowerCase();
+  const mo = document.getElementById('flt-mo')?.value || '';
+  const st = document.getElementById('flt-st')?.value || '';
+  const ct = document.getElementById('flt-ct')?.value || '';
+  const filtered = E.filter(e => {
+    if (q && !e.client.toLowerCase().includes(q) && !e.ev.toLowerCase().includes(q)) return false;
+    if (mo && e.mo !== mo) return false;
+    if (st && e.st !== st) return false;
+    if (ct && e.cat !== ct) return false;
+    return true;
+  });
+  document.getElementById('ev-cnt').textContent = `Showing ${filtered.length} of ${E.length} events`;
+  const tb = document.getElementById('ev-tbody');
+  if (!filtered.length) {
+    tb.innerHTML = `<tr><td colspan="12"><div class="empty"><div class="empty-ico">🔍</div><p>No events found</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = filtered.map(e => {
+    const b = bal(e), d = daysAgo(e.date), f = flag(e);
+    return `<tr>
+      <td class="tc-gry">${e.id}</td>
+      <td class="tc-gry" style="font-size:12px">${e.date}</td>
+      <td class="tn">${e.client}</td>
+      <td class="te" title="${e.ev}">${e.ev}</td>
+      <td>${cpHtml(e.cat)}</td>
+      <td class="r tnum tc-blu">${inr(e.inv)}</td>
+      <td class="r tnum tc-grn">${inr(e.rec)}</td>
+      <td class="r tnum ${b > 0 ? 'tc-red' : 'tc-grn'}">${b > 0 ? inr(b) : '✅'}</td>
+      <td class="c">${bHtml(e.st)}</td>
+      <td class="c" style="color:${d>30&&e.st!=='Paid'?'var(--red)':'var(--txt3)'}">${d}d</td>
+      <td class="c">${fHtml(f)}</td>
+      <td><div class="t-acts">
+        <button class="btn btn-s btn-sm btn-ico" onclick="openEdit(${e.id})" title="Edit">✏️</button>
+        <button class="btn btn-d btn-sm btn-ico" onclick="openDel(${e.id})" title="Delete">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// PAYMENTS
+// ═══════════════════════════════════════════════
+function renderPayments() {
+  const q = (document.getElementById('srch-pay')?.value || '').toLowerCase();
+  const onlyUnpaid = (document.getElementById('flt-pay-st')?.value || '') === 'unpaid';
+  const filtered = E.filter(e => {
+    if (q && !e.client.toLowerCase().includes(q)) return false;
+    if (onlyUnpaid && (e.st === 'Paid' || bal(e) <= 0)) return false;
+    return true;
+  });
+  const tb = document.getElementById('pay-tbody');
+  if (!filtered.length) {
+    tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ico">🎉</div><p>No pending payments!</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = filtered.map(e => {
+    const b = bal(e);
+    return `<tr>
+      <td class="tn">${e.client}</td>
+      <td class="te">${e.ev}</td>
+      <td style="font-size:12px;color:var(--txt3)">${e.date}</td>
+      <td class="r tnum tc-blu">${inr(e.inv)}</td>
+      <td class="r tnum tc-grn">${inr(e.rec)}</td>
+      <td class="r tnum ${b > 0 ? 'tc-red' : 'tc-grn'}">${b > 0 ? inr(b) : '✅'}</td>
+      <td class="c">${bHtml(e.st)}</td>
+      <td><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <input type="number" value="${e.rec || ''}" placeholder="₹ received" id="pi-${e.id}"
+          style="width:100px;padding:6px 8px;background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-size:12px;outline:none">
+        <select id="ps-${e.id}"
+          style="padding:6px 8px;background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-size:12px;outline:none">
+          <option ${e.st==='Paid'?'selected':''}>Paid</option>
+          <option ${e.st==='Pending'?'selected':''}>Pending</option>
+          <option ${e.st==='Partial'?'selected':''}>Partial</option>
+        </select>
+        <button class="btn btn-g btn-sm" onclick="quickPay(${e.id})">💾 Save</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function quickPay(id) {
+  const e = E.find(x => x.id === id); if (!e) return;
+  e.rec = parseFloat(document.getElementById('pi-' + id).value) || 0;
+  e.st = document.getElementById('ps-' + id).value;
+  save(); updateBadges();
+  toast('✅ Payment saved — ' + e.client);
+  renderPayments();
+}
+
+// ═══════════════════════════════════════════════
+// FOLLOW-UP
+// ═══════════════════════════════════════════════
+function renderFollowUp() {
+  const pending = E.filter(e => e.st !== 'Paid' && bal(e) > 0)
+    .map(e => ({ ...e, days: daysAgo(e.date) }))
+    .sort((a, b) => b.days - a.days);
+  const totBal = pending.reduce((s, e) => s + bal(e), 0);
+  const urgent = pending.filter(e => e.days > 30).length;
+
+  document.getElementById('fu-kpis').innerHTML = `
+    <div class="kc kc-red"><div class="kc-glow"></div><div class="kc-ico">💸</div>
+      <div class="kc-lbl">Total Outstanding</div><div class="kc-val">${inr(totBal)}</div>
+      <div class="kc-sub">${pending.length} payments pending</div></div>
+    <div class="kc kc-amb"><div class="kc-glow"></div><div class="kc-ico">🚨</div>
+      <div class="kc-lbl">Urgent (30d+)</div><div class="kc-val">${urgent}</div>
+      <div class="kc-sub">Need immediate follow-up</div></div>
+    <div class="kc kc-pur"><div class="kc-glow"></div><div class="kc-ico">📋</div>
+      <div class="kc-lbl">Clients to Follow</div><div class="kc-val">${pending.length}</div>
+      <div class="kc-sub">Across ${[...new Set(pending.map(e => e.mo))].length} months</div></div>
+  `;
+
+  if (!pending.length) {
+    document.getElementById('fu-list').innerHTML = `<div class="empty"><div class="empty-ico">🎉</div><p>All payments cleared!</p></div>`;
+    return;
+  }
+  document.getElementById('fu-list').innerHTML = pending.map(e => {
+    const b = bal(e);
+    const cls = e.days > 30 ? 'fu-urg' : e.days > 7 ? 'fu-flw' : 'fu-rec';
+    const pri = e.days > 30 ? '🔴 Urgent' : e.days > 7 ? '🟡 Follow Up' : '🟢 Recent';
+    const pbdg = e.days > 30 ? 'b-over' : e.days > 7 ? 'b-pend' : 'b-paid';
+    return `<div class="fu-card ${cls}">
+      <div>
+        <div class="fu-nm">${e.client}</div>
+        <div class="fu-mt">${e.ev} · ${e.date} · ${e.cat}</div>
+      </div>
+      <div class="fu-r">
+        <div class="fu-st"><div class="fu-sv tc-blu">${inr(e.inv)}</div><div class="fu-sl">Invoice</div></div>
+        <div class="fu-st"><div class="fu-sv tc-grn">${inr(e.rec)}</div><div class="fu-sl">Received</div></div>
+        <div class="fu-st"><div class="fu-sv tc-red">${inr(b)}</div><div class="fu-sl">Balance</div></div>
+        <div class="fu-st"><div class="fu-sv" style="color:${e.days>30?'var(--red)':'var(--amb)'}">${e.days}d</div><div class="fu-sl">Days</div></div>
+        <span class="bdg ${pbdg}">${pri}</span>
+        ${e.ph ? `<a href="tel:${e.ph}" class="btn btn-s btn-sm">📞 Call</a>` : ''}
+        <button class="btn btn-p btn-sm" onclick="openEdit(${e.id})">💰 Update</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// P&L
+// ═══════════════════════════════════════════════
+function renderPL() {
+  let ti=0, tr=0, tb=0, tx=0;
+  document.getElementById('pl-tbody').innerHTML = MONTHS.map(m => {
+    const d = moData(m);
+    ti += d.inv; tr += d.rec; tb += d.out; tx += d.exp;
+    const cr = d.inv ? Math.round(d.rec / d.inv * 100) : 0;
+    const np = d.rec - d.exp;
+    const mg = d.rec ? Math.round(np / d.rec * 100) : 0;
+    const st = d.n === 0 ? '—' : d.out === 0 ? '✅ Cleared' : '⚠️ Balance Due';
+    return `<tr style="${d.n===0?'opacity:.4':''}">
+      <td style="font-weight:700">${m}</td>
+      <td class="c tc-gry">${d.n || '—'}</td>
+      <td class="r tnum tc-blu">${d.inv ? inr(d.inv) : '—'}</td>
+      <td class="r tnum tc-grn">${d.rec ? inr(d.rec) : '—'}</td>
+      <td class="r tnum ${d.out>0?'tc-red':'tc-grn'}">${d.out>0 ? inr(d.out) : '—'}</td>
+      <td class="c" style="color:var(--amb)">${d.inv ? cr+'%' : '—'}</td>
+      <td class="r tnum" style="color:var(--red)">${d.exp ? inr(d.exp) : '—'}</td>
+      <td class="r tnum ${np>=0?'tc-grn':'tc-red'}">${d.rec ? inr(np) : '—'}</td>
+      <td class="c" style="color:var(--pur)">${d.rec ? mg+'%' : '—'}</td>
+      <td class="c">${st}</td>
+    </tr>`;
+  }).join('');
+  const tnp = tr - tx;
+  document.getElementById('pl-tfoot').innerHTML = `
+    <td>TOTAL</td><td class="c">${E.length}</td>
+    <td class="r tc-blu">${inr(ti)}</td><td class="r tc-grn">${inr(tr)}</td>
+    <td class="r tc-red">${inr(tb)}</td>
+    <td class="c" style="color:var(--amb)">${ti ? Math.round(tr/ti*100)+'%' : '—'}</td>
+    <td class="r" style="color:var(--red)">${inr(tx)}</td>
+    <td class="r tc-grn">${inr(tnp)}</td>
+    <td class="c" style="color:var(--pur)">${tr ? Math.round(tnp/tr*100)+'%' : '—'}</td>
+    <td></td>`;
+}
+
+// ═══════════════════════════════════════════════
+// EXPENSES
+// ═══════════════════════════════════════════════
+function renderExpenses() {
+  document.getElementById('exp-grid').innerHTML = MONTHS.map(m => {
+    const d = moData(m);
+    const mx = X[m] || {};
+    const totExp = EXP_CATS.reduce((s, c) => s + ((+mx[c]) || 0), 0);
+    return `<div class="exp-card">
+      <h4>${m} 2026 <span style="color:var(--grn);font-size:11px">${inr(d.rec)}</span></h4>
+      ${EXP_CATS.map(c => `
+        <div class="exp-row">
+          <label>${c}</label>
+          <input type="number" value="${mx[c]||''}" placeholder="0" min="0"
+            onchange="saveExp('${m}','${c}',this.value)"
+            id="ex-${m}-${c.replace(/[^a-z]/gi,'_')}">
+        </div>`).join('')}
+      <div class="exp-tot">
+        <span>Total Expenses</span>
+        <strong id="ext-${m}">${totExp ? inr(totExp) : '₹0'}</strong>
+      </div>
+      <div class="exp-np">Net Profit: <strong style="color:${d.rec-totExp>=0?'var(--grn)':'var(--red)'}">${inr(d.rec-totExp)}</strong></div>
+    </div>`;
+  }).join('');
+}
+
+function saveExp(mo, cat, val) {
+  if (!X[mo]) X[mo] = {};
+  X[mo][cat] = parseFloat(val) || 0;
+  saveX();
+  const tot = EXP_CATS.reduce((s, c) => s + ((X[mo][c]) || 0), 0);
+  const el = document.getElementById('ext-' + mo);
+  if (el) el.textContent = tot ? inr(tot) : '₹0';
+}
+
+// ═══════════════════════════════════════════════
+// CRUD
+// ═══════════════════════════════════════════════
+function gv(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function sv(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
+
+function addEvent() {
+  const d=gv('n-date'),mo=gv('n-mon'),cl=gv('n-client').trim(),ev=gv('n-desc').trim();
+  const cat=gv('n-cat'),ph=gv('n-phone').trim();
+  const inv=parseFloat(gv('n-inv'))||0,rec=parseFloat(gv('n-rec'))||0;
+  const st=gv('n-st'),notes=gv('n-notes').trim();
+  if (!d||!mo||!cl||!ev||!cat||!st) { toast('Please fill all required fields (*)', 'err'); return; }
+  const newId = E.length ? Math.max(...E.map(x => x.id)) + 1 : 1;
+  E.push({id:newId,date:d,mo,client:cl,ev,cat,ph,inv,rec,st,notes});
+  save(); updateBadges();
+  toast('✅ Event added: ' + cl);
+  clearAdd();
+  go('events');
+}
+
+function clearAdd() {
+  ['n-date','n-mon','n-client','n-desc','n-cat','n-phone','n-inv','n-rec','n-st','n-notes']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+function openEdit(id) {
+  const e = E.find(x => x.id === id); if (!e) return;
+  sv('e-id',e.id); sv('e-date',e.date); sv('e-mon',e.mo); sv('e-client',e.client);
+  sv('e-desc',e.ev); sv('e-cat',e.cat); sv('e-phone',e.ph||'');
+  sv('e-inv',e.inv||''); sv('e-rec',e.rec||''); sv('e-st',e.st); sv('e-notes',e.notes||'');
+  openModal('edit-modal');
+}
+
+function saveEdit() {
+  const id = parseInt(gv('e-id'));
+  const i = E.findIndex(x => x.id === id); if (i < 0) return;
+  E[i] = {id,date:gv('e-date'),mo:gv('e-mon'),client:gv('e-client').trim(),
+    ev:gv('e-desc').trim(),cat:gv('e-cat'),ph:gv('e-phone').trim(),
+    inv:parseFloat(gv('e-inv'))||0,rec:parseFloat(gv('e-rec'))||0,
+    st:gv('e-st'),notes:gv('e-notes').trim()};
+  save(); updateBadges(); closeModal('edit-modal');
+  toast('✅ Updated: ' + E[i].client);
+  renderPage(curPage);
+}
+
+function openDel(id) {
+  const e = E.find(x => x.id === id); if (!e) return;
+  delId = id;
+  document.getElementById('del-info').textContent = `${e.client} — ${e.ev} (${e.date})`;
+  openModal('del-modal');
+}
+
+function confirmDel() {
+  E = E.filter(e => e.id !== delId);
+  save(); updateBadges(); closeModal('del-modal');
+  toast('Event deleted');
+  renderPage(curPage);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+// ═══════════════════════════════════════════════
+// BACKUP
+// ═══════════════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify({events:E,expenses:X,exportedAt:new Date().toISOString(),v:'3.0'})],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `InfinityProduction_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  toast('✅ Data exported!');
+}
+
+function importData(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d.events) throw new Error('Invalid');
+      if (!confirm(`Import ${d.events.length} events? This replaces all current data.`)) return;
+      E = d.events; X = d.expenses || {};
+      save(); saveX(); updateBadges();
+      toast(`✅ Imported ${E.length} events`);
+      renderPage(curPage);
+    } catch { toast('Invalid backup file', 'err'); }
+  };
+  r.readAsText(file);
+}
+
+function resetData() {
+  if (!confirm('Reset all data to original 80 events? All changes will be lost.')) return;
+  E = JSON.parse(JSON.stringify(SEED)); X = {};
+  save(); saveX(); updateBadges();
+  toast('✅ Data reset to original 80 events');
+  go('dashboard');
+}
+
+// ═══════════════════════════════════════════════
+// FIREBASE REALTIME DATABASE SYNC
+// ═══════════════════════════════════════════════
+const FB_KEY = 'ip_firebase_url_v3';
+
+function getFbUrl() { return (localStorage.getItem(FB_KEY) || '').replace(/\/$/, ''); }
+
+function showLoader(msg) {
+  const el = document.getElementById('loader');
+  el.style.display = 'flex';
+  document.getElementById('loader-msg').textContent = msg || 'Loading…';
+}
+function hideLoader() {
+  document.getElementById('loader').style.display = 'none';
+}
+
+function setFbStatus(msg, color) {
+  const el = document.getElementById('fb-status');
+  if (el) { el.textContent = msg; el.style.color = color || 'var(--txt3)'; }
+}
+
+async function fbRead() {
+  const base = getFbUrl();
+  if (!base) return false;
+  try {
+    const [evRes, expRes] = await Promise.all([
+      fetch(base + '/events.json', { cache: 'no-cache' }),
+      fetch(base + '/expenses.json', { cache: 'no-cache' })
+    ]);
+    if (!evRes.ok) throw new Error('HTTP ' + evRes.status);
+    const evData  = await evRes.json();
+    const expData = await expRes.json();
+    if (evData && Array.isArray(evData) && evData.length > 0) {
+      E = evData.map(function(e) {
+        return Object.assign({}, e, { id: Number(e.id), inv: Number(e.inv)||0, rec: Number(e.rec)||0 });
+      });
+      X = expData || {};
+      try { localStorage.setItem(DATA_KEY, JSON.stringify(E)); } catch(err) {}
+      try { localStorage.setItem(EXP_KEY,  JSON.stringify(X)); } catch(err) {}
+      return true;
+    }
+    return false;
+  } catch(err) {
+    console.warn('Firebase read failed:', err);
+    setFbStatus('Read failed: ' + err.message, 'var(--red)');
+    return false;
+  }
+}
+
+function fbWrite(type) {
+  const base = getFbUrl();
+  if (!base) return;
+  const url  = base + (type === 'events' ? '/events.json' : '/expenses.json');
+  const body = JSON.stringify(type === 'events' ? E : X);
+  fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: body })
+    .catch(function(err) { console.warn('Firebase write error:', err); });
+}
+
+function saveFirebaseUrl() {
+  const inp = document.getElementById('s-fb-url');
+  const u = inp ? inp.value.trim().replace(/\/$/, '') : '';
+  if (!u) { toast('Please paste your Firebase Database URL', 'err'); return; }
+  if (u.indexOf('firebaseio.com') === -1) {
+    toast("That doesn't look like a Firebase URL", 'err'); return;
+  }
+  localStorage.setItem(FB_KEY, u);
+  toast('Firebase connected — syncing now…');
+  fbSyncNow();
+}
+
+async function fbSyncNow() {
+  const url = getFbUrl();
+  if (!url) { toast('No Firebase URL — configure it in Settings first', 'err'); return; }
+  showLoader('Syncing with Firebase…');
+  const ok = await fbRead();
+  hideLoader();
+  if (ok) {
+    updateBadges();
+    renderPage(curPage);
+    const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    setFbStatus('Last synced at ' + t, 'var(--grn)');
+    toast('Synced from Firebase!');
+  } else {
+    setFbStatus('No data yet — your new events will save here automatically', 'var(--txt3)');
+    toast('Firebase connected! Add an event to start saving.');
+  }
+}
+
+function clearFirebaseUrl() {
+  if (!confirm('Disconnect Firebase? Your local data stays.')) return;
+  localStorage.removeItem(FB_KEY);
+  const el = document.getElementById('s-fb-url');
+  if (el) el.value = '';
+  setFbStatus('Disconnected', 'var(--txt3)');
+  toast('Firebase disconnected');
+}
+
+// Compatibility stubs (old sheets references)
+function getSheetsUrl() { return ''; }
+function syncToSheets() {}
+function syncFromSheets() { return Promise.resolve(false); }
+function syncNow() { return fbSyncNow(); }
+
+// ═══════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
