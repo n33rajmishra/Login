@@ -981,6 +981,9 @@ const SEED = [
   {id:92,date:'2026-06-30',mo:'Jun',client:'jatin agarwal',ev:'25th anniversary',cat:'Anniversary',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
   {id:93,date:'2026-06-29',mo:'Jun',client:'sakshi malti',ev:'home rituales',cat:'Home Event',ph:'',inv:15000,rec:0,st:'Pending',notes:''},
   {id:94,date:'2026-06-21',mo:'Jun',client:'Ritu Agrawal',ev:'jalwa',cat:'Function',ph:'',inv:31000,rec:0,st:'Pending',notes:''},
+  {id:95,date:'2027-01-29',mo:'Jan',client:'Ayush & Sunidhi',ev:'Wedding Day 1 @ Jashn Resort',cat:'Wedding',ph:'',inv:0,rec:0,st:'Pending',notes:'3-day wedding, 29-31 Jan 2027'},
+  {id:96,date:'2027-01-30',mo:'Jan',client:'Ayush & Sunidhi',ev:'Wedding Day 2 @ Jashn Resort',cat:'Wedding',ph:'',inv:0,rec:0,st:'Pending',notes:'3-day wedding, 29-31 Jan 2027'},
+  {id:97,date:'2027-01-31',mo:'Jan',client:'Ayush & Sunidhi',ev:'Wedding Day 3 @ Jashn Resort',cat:'Wedding',ph:'',inv:0,rec:0,st:'Pending',notes:'3-day wedding, 29-31 Jan 2027'},
 ];
 
 // ═══════════════════════════════════════════════
@@ -1001,6 +1004,16 @@ function init() {
     const s = localStorage.getItem(DATA_KEY);
     E = s ? JSON.parse(s) : JSON.parse(JSON.stringify(SEED));
     if (!s) localStorage.setItem(DATA_KEY, JSON.stringify(E));
+    // One-time migration: add Ayush & Sunidhi wedding (29-31 Jan 2027) to existing saved data
+    if (!localStorage.getItem('inf_mig_ayush_sunidhi')) {
+      SEED.filter(x => x.client === 'Ayush & Sunidhi').forEach(x => {
+        if (!E.some(e => e.client === x.client && e.date === x.date)) {
+          E.push({...x, id: Math.max(0, ...E.map(e => e.id)) + 1});
+        }
+      });
+      localStorage.setItem(DATA_KEY, JSON.stringify(E));
+      localStorage.setItem('inf_mig_ayush_sunidhi', '1');
+    }
   } catch(e) {
     E = JSON.parse(JSON.stringify(SEED));
     localStorage.setItem(DATA_KEY, JSON.stringify(E));
